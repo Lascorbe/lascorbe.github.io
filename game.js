@@ -185,7 +185,10 @@ window.addEventListener('blur', stopMoving);
 document.addEventListener('visibilitychange', stopMoving);
 // iOS can interrupt the context after a lock, phone call, or app switch.
 // Never enable audio here: only recover sound the user already opted into.
-// Touch activation starts on release/click, not pointerdown.
+// A held mouse press can move immediately; touch activation starts on release.
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse') audio.resume();
+}, { capture: true });
 document.addEventListener('pointerup', () => audio.resume(), { capture: true });
 document.addEventListener('click', () => audio.resume(), { capture: true });
 document.addEventListener('keydown', () => audio.resume(), { capture: true });
