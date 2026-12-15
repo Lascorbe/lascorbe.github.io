@@ -107,8 +107,6 @@ function art(o, t) {
       box(x + 6, y, w - 12, h, 3); box(x, y + 6, w, h - 12, 3); box(x + 3, y + 7, w - 6, h - 14, 2); box(x + 7, y + 3, w - 14, h - 6, 2);
       for (let j = 9; j < h - 5; j += 11) for (let i = 9; i < w - 8; i += 19) { box(x + i + Math.floor(t / 800 + j) % 3, y + j, 7, 1, 1); box(x + i + 2, y + j + 1, 3, 1, 1); }
       break;
-    case 'cat':
-      sprite(['.3....3.', '.33..33.', '.322223.', '.303303.', '.322223.', '..3333..', '..3223.3', '.3222233', '.333333.'], x + 3, y + 5 + (Math.floor(t / 1200) % 2)); break;
     case 'flowers':
       for (let a = 1; a < w; a += 13) for (let b = 2; b < h; b += 14) { box(x + a + 2, y + b + 5, 1, 5, 3); box(x + a, y + b + 1, 5, 3, 0); box(x + a + 1, y + b, 3, 5, 0); box(x + a + 2, y + b + 2, 1, 1, 3); } break;
   }
@@ -127,6 +125,36 @@ function dog(x, y, t, happy) {
   sprite(['.33......33.....', '.3233333323.....', '.3221111223.....', '.3301001033.....', '..31133113......', '...311113.......', '...333333....3..', '..322222233.33..', '..32111112333...', '..321111123.....', '...33..33.......', '...33..33.......'], x, y + 1);
   box(x + 14, y + 7 - Math.floor(t / 180) % 2, 2, 4, 3);
   if (happy) sprite(['.33.33.', '3333333', '3333333', '.33333.', '..333..', '...3...'], x + 4, y - 10);
+}
+
+function cat(pet, time, reduceMotion) {
+  let x = pet.x * TILE, y = pet.y * TILE, turn = 0;
+  const action = pet.action;
+  const p = action?.kind === 'backflip' ? Math.min(1, (time - action.started) / (reduceMotion ? 550 : 1100)) : 0;
+  if (action?.kind === 'backflip' && !reduceMotion) {
+    const reach = p < .55 ? 0 : p < .72 ? (p - .55) / .17 : (1 - p) / .28;
+    x += (action.player.x - pet.x) * TILE * reach;
+    y += (action.player.y - pet.y) * TILE * reach - Math.sin(Math.PI * Math.min(1, p / .55)) * 19;
+    // Quarter-turn poses keep the original sprite crisp during the flip.
+    turn = -Math.floor(Math.min(1, p / .55) * 4) * Math.PI / 2;
+  } else if (action?.kind === 'run' && !reduceMotion) {
+    y -= Math.floor(time / 90) % 2;
+    box(x - 4, y + 7, 4, 1, 2); box(x - 6, y + 10, 5, 1, 2);
+  }
+  ctx.save(); ctx.translate(Math.round(x) + 8, Math.round(y) + 9); ctx.rotate(turn);
+  sprite(['.3....3.', '.33..33.', '.322223.', '.303303.', '.322223.', '..3333..', '..3223.3', '.3222233', '.333333.'], -5, -5);
+  ctx.restore();
+  if (action?.kind === 'backflip' && (reduceMotion || p > .55)) {
+    const dx = Math.sign(action.player.x - pet.x), dy = Math.sign(action.player.y - pet.y);
+    outline(x + 6 + dx * 7, y + 7 + dy * 7, 5, 4, 3, 0);
+  }
+}
+
+function catImpact(impact) {
+  const x = impact.x * TILE + 8, y = impact.y * TILE + 5;
+  box(x - 8, y - 1, 17, 3, 0); box(x - 1, y - 8, 3, 17, 0);
+  box(x - 5, y - 1, 11, 3, 3); box(x - 1, y - 5, 3, 11, 3);
+  text('BONK!', Math.max(20, Math.min(252, x - 20)), y - 19, 8);
 }
 
 function text(value, x, y, size = 10, color = 3) {
@@ -259,6 +287,7 @@ export function render(canvas, state, time, stepAt, reduceMotion = false) {
   if (state.boot) { bootScreen(state, time, reduceMotion); return; }
   if (maps[state.map].inside) interior(state.map); else outdoors(t);
   maps[state.map].objects.forEach(o => art(o, t));
+  if (state.cat.map === state.map && state.cat.action?.kind !== 'backflip') cat(state.cat, time, reduceMotion);
   if (state.map === 'town') {
     dog(state.dog.x * TILE, state.dog.y * TILE, t, state.dog.reactionUntil > time);
     if (night > .6) for (let i = 0; i < 9; i++) {
@@ -269,6 +298,8 @@ export function render(canvas, state, time, stepAt, reduceMotion = false) {
   }
   const frame = !reduceMotion && time - stepAt < 120 ? state.steps % 2 : 0;
   person(state.x * TILE, state.y * TILE, state.facing, frame);
+  if (state.cat.map === state.map && state.cat.action?.kind === 'backflip') cat(state.cat, time, reduceMotion);
+  if (state.cat.impact?.map === state.map && state.cat.impact.until > time) catImpact(state.cat.impact);
   if (state.losses) {
     const score = `CACTUS ${state.losses} - LUIS 0`;
     outline(17, 20, pixelTextWidth(score) + 8, 15, 3, 0); text(score, 21, 23, 7);
