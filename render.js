@@ -266,7 +266,7 @@ export function render(canvas, state, time, stepAt, reduceMotion = false) {
   person(state.x * TILE, state.y * TILE, state.facing, frame);
   if (state.losses) { outline(17, 20, 94, 13, 3, 0); text(`CACTUS ${state.losses} - LUIS 0`, 21, 23, 7); }
   const target = nearby(state);
-  if (target) {
+  if (target && !(target.entry === 'dog' && state.dog.reactionUntil > time)) {
     const x = target.x * TILE + target.w * 8 - 3;
     const y = target.y * TILE - 11 - (reduceMotion ? 0 : Math.floor(time / 450) % 2);
     outline(x - 3, y - 2, 13, 12, 3, 0); box(x + 3, y + 9, 2, 2, 3);
