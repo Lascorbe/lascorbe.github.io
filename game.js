@@ -2,7 +2,7 @@ import { entries, extras } from './content.js';
 import { createState, move, nearby, maps } from './world.js';
 import { render } from './render.js';
 import { PocketAudio, records } from './audio.js';
-import { startBattle, advanceBattle, chooseMove, moves } from './battle.js';
+import { startBattle, advanceBattle, moves } from './battle.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), dialog = $('story-dialog');
@@ -199,7 +199,7 @@ document.querySelectorAll('[data-direction]').forEach(button => {
 $('action-button').addEventListener('click', interact);
 function back() {
   if (dialog.open) closeStory();
-  else if (state.battle?.phase === 'select') { chooseMove(state.battle, 3); audio.effect('hit'); updatePrompt(); }
+  else if (state.battle?.phase === 'select') { state.battle.selected = 3; updatePrompt(); }
   else { stopMoving(); updatePrompt(); canvas.focus({ preventScroll: true }); }
 }
 $('back-button').addEventListener('click', back);
