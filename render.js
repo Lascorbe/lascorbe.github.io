@@ -1,7 +1,9 @@
 import { maps, nearby, TILE } from './world.js';
+import { moves } from './battle.js';
 
 // Every shape and sprite is drawn here from scratch. Four inks, no image assets.
 export const inks = ['#e3edb3', '#abc57c', '#607e4d', '#263e32'];
+const dayInks = [...inks], nightInks = ['#b4c4c4', '#74899a', '#42536c', '#202b43'];
 let ctx;
 const box = (x, y, w, h, c = 3) => { ctx.fillStyle = inks[c]; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
 const outline = (x, y, w, h, c = 3, fill = 0) => { box(x, y, w, h, c); box(x + 1, y + 1, w - 2, h - 2, fill); };
@@ -53,6 +55,15 @@ function art(o, t) {
       [[6, 4, 9, 8], [19, 3, 10, 10], [33, 5, 8, 7]].forEach(([a, b, c, d]) => { box(x + a, y + b, c, d, 0); box(x + a + 2, y + b, 2, 2, 3); box(x + a + 2, y + b + 4, c - 4, 1, 2); });
       break;
     case 'books': books(x, y, w, h); break;
+    case 'vinyl':
+      outline(x, y + 13, w, h - 13, 3, 2); outline(x + 2, y + 2, w - 4, 21, 3, 1);
+      ctx.fillStyle = inks[3]; ctx.beginPath(); ctx.arc(x + 18, y + 12, 9, 0, Math.PI * 2); ctx.fill();
+      box(x + 16, y + 10, 4, 4, 0); box(x + 18 + (Math.floor(t / 200) % 2 ? 5 : -5), y + 12, 2, 1, 1);
+      box(x + 36, y + 5, 2, 12, 3); box(x + 29, y + 16, 8, 2, 3); box(x + 37, y + 25, 4, 3, 0); break;
+    case 'climbing':
+      outline(x + 3, y + 2, 13, 25, 3, 1); outline(x + 17, y + 4, 12, 25, 3, 2);
+      [8, 14, 20].forEach(a => { box(x + 6, y + a, 7, 2, 3); box(x + 19, y + a + 2, 7, 2, 0); }); break;
+    case 'cactus': cactus(x, y); break;
     case 'radio':
       outline(x, y + 5, w, 11, 3, 1); box(x + 3, y - 2, 1, 7); box(x + 4, y - 3, 9, 1);
       outline(x + 3, y + 8, 9, 5, 3, 2); outline(x + 16, y + 8, 12, 5, 3, 0);
@@ -100,6 +111,73 @@ function art(o, t) {
     case 'flowers':
       for (let a = 1; a < w; a += 13) for (let b = 2; b < h; b += 14) { box(x + a + 2, y + b + 5, 1, 5, 3); box(x + a, y + b + 1, 5, 3, 0); box(x + a + 1, y + b, 3, 5, 0); box(x + a + 2, y + b + 2, 1, 1, 3); } break;
   }
+}
+
+function cactus(x, y) {
+  outline(x + 11, y, 11, 30, 3, 1); box(x + 13, y - 2, 7, 3, 3);
+  outline(x + 1, y + 8, 7, 13, 3, 1); box(x + 6, y + 17, 8, 5, 3); box(x + 7, y + 18, 7, 2, 1);
+  outline(x + 25, y + 4, 6, 13, 3, 1); box(x + 20, y + 13, 8, 5, 3); box(x + 21, y + 14, 6, 2, 1);
+  box(x + 13, y + 8, 2, 2); box(x + 18, y + 8, 2, 2); box(x + 15, y + 13, 3, 1);
+  [[10,5],[21,20],[10,25],[22,7]].forEach(([a,b]) => box(x + a, y + b, 2, 1, 3));
+}
+
+function dog(x, y, t, happy) {
+  box(x + 1, y + 14, 15, 2, 2);
+  sprite(['.33......33.....', '.3233333323.....', '.3221111223.....', '.3301001033.....', '..31133113......', '...311113.......', '...333333....3..', '..322222233.33..', '..32111112333...', '..321111123.....', '...33..33.......', '...33..33.......'], x, y + 1);
+  box(x + 14, y + 7 - Math.floor(t / 180) % 2, 2, 4, 3);
+  if (happy) sprite(['.33.33.', '3333333', '3333333', '.33333.', '..333..', '...3...'], x + 4, y - 10);
+}
+
+function text(value, x, y, size = 10, color = 3) {
+  ctx.fillStyle = inks[color]; ctx.font = `${size}px monospace`; ctx.textBaseline = 'top'; ctx.fillText(value, x, y);
+}
+
+function wrapped(value, x, y, max = 45) {
+  const words = value.split(' '); let line = '', row = 0;
+  for (const word of words) {
+    if ((line + word).length > max && line) { text(line, x, y + row++ * 15); line = ''; }
+    line += `${word} `;
+  }
+  text(line, x, y + row * 15);
+}
+
+const logo = {
+  L:['10000','10000','10000','10000','10000','10000','11111'], A:['01110','10001','10001','11111','10001','10001','10001'],
+  S:['01111','10000','10000','01110','00001','00001','11110'], C:['01111','10000','10000','10000','10000','10000','01111'],
+  O:['01110','10001','10001','10001','10001','10001','01110'], R:['11110','10001','10001','11110','10100','10010','10001'],
+  B:['11110','10001','10001','11110','10001','10001','11110'], E:['11111','10000','10000','11110','10000','10000','11111']
+};
+function bootScreen(state, time, reduceMotion) {
+  box(0, 0, 320, 256, 0);
+  const progress = state.boot.phase === 'waiting' ? 0 : Math.min(1, (time - state.boot.started) / 1000);
+  const y = state.boot.phase === 'waiting' || reduceMotion ? 101 : -24 + 125 * progress;
+  [...'LASCORBE'].forEach((letter, i) => logo[letter].forEach((row, j) => [...row].forEach((bit, k) => { if (bit === '1') box(65 + i * 24 + k * 3, y + j * 3, 3, 3); })));
+  text('POCKET WORLD', 124, 139, 10, 2);
+  if (state.boot.phase === 'waiting') { text('A / ENTER TO POWER ON', 97, 191, 10); text('SOUND IS OPTIONAL', 109, 211, 9, 2); }
+}
+
+function battleScreen(b, time, reduceMotion) {
+  if (b.phase === 'wipe') {
+    const progress = Math.min(1, (time - b.started) / 650);
+    if (reduceMotion) { box(0, 0, 320, 256, 3); return; }
+    for (let y = 0; y < 256; y += 16) { const w = Math.min(320, progress * 500 - y / 3); if (w > 0) box((y / 16) % 2 ? 320 - w : 0, y, w, 16, 3); }
+    return;
+  }
+  box(0, 0, 320, 256, b.phase === 'blackout' ? 3 : 0);
+  if (b.phase === 'blackout') { text('Luis blacked out.', 73, 103, 16, 0); text('A / ENTER: WAKE UP IN BED', 85, 143, 10, 0); return; }
+  text('WILD CACTUS', 17, 22, 12); text('Lv. 99', 116, 24, 9);
+  text('HP', 18, 41, 9); outline(35, 41, 103, 7, 3, 0); box(37, 43, Math.round(b.cactusHP * .99), 3, 2);
+  text('100 / 100', 76, 54, 9);
+  ctx.save(); ctx.translate(214, 39); ctx.scale(2, 2); cactus(0, 0); ctx.restore();
+  box(193, 101, 90, 3, 1); box(24, 166, 83, 3, 1);
+  ctx.save(); ctx.translate(45, 125); ctx.scale(2.5, 2.5); person(0, 0, 'up', 0); ctx.restore();
+  text('LUIS', 176, 116, 12); text('Lv. optimistic', 206, 118, 9);
+  text('HP', 176, 135, 9); outline(196, 135, 103, 7, 3, 0); box(198, 137, Math.round(b.hp * .99), 3, b.hp < 40 ? 3 : 2);
+  text(`${b.hp} / 100`, 248, 148, 9);
+  outline(7, 181, 306, 68, 3, 0);
+  if (b.phase === 'select') {
+    moves.forEach((m, i) => { const x = 20 + (i % 2) * 146, y = 194 + Math.floor(i / 2) * 25; text(`${i === b.selected ? '>' : ' '} ${m.name}`, x, y, 10); });
+  } else { wrapped(b.text, 20, 194); text('A >', 277, 231, 9, 2); }
 }
 
 function person(x, y, facing, frame, npc = false) {
@@ -171,10 +249,22 @@ export function render(canvas, state, time, stepAt, reduceMotion = false) {
   ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   const t = reduceMotion ? 0 : time;
+  const night = state.map === 'town' ? (reduceMotion ? (new Date().getHours() >= 20 || new Date().getHours() < 7 ? 1 : 0) : (1 - Math.cos(time * Math.PI * 2 / 120000)) / 2) : 0;
+  inks.splice(0, 4, ...dayInks.map((color, i) => '#' + [1,3,5].map(p => Math.round(parseInt(color.slice(p,p+2),16) * (1-night) + parseInt(nightInks[i].slice(p,p+2),16) * night).toString(16).padStart(2,'0')).join('')));
+  if (state.boot) { bootScreen(state, time, reduceMotion); return; }
   if (maps[state.map].inside) interior(state.map); else outdoors(t);
   maps[state.map].objects.forEach(o => art(o, t));
+  if (state.map === 'town') {
+    dog(state.dog.x * TILE, state.dog.y * TILE, t, state.dog.reactionUntil > time);
+    if (night > .6) for (let i = 0; i < 9; i++) {
+      const x = 32 + (i * 37 + Math.sin(t / 1300 + i) * 9) % 255, y = 120 + (i * 17 + Math.cos(t / 1700 + i) * 7) % 108;
+      if (reduceMotion || Math.sin(t / 500 + i) > -.2) box(x, y, 2, 2, 0);
+    }
+    outline(237, 20, 68, 13, 3, 0); text(night > .6 ? 'NIGHT' : night > .25 ? 'DUSK' : 'DAY', 253, 23, 8);
+  }
   const frame = !reduceMotion && time - stepAt < 120 ? state.steps % 2 : 0;
   person(state.x * TILE, state.y * TILE, state.facing, frame);
+  if (state.losses) { outline(17, 20, 94, 13, 3, 0); text(`CACTUS ${state.losses} - LUIS 0`, 21, 23, 7); }
   const target = nearby(state);
   if (target) {
     const x = target.x * TILE + target.w * 8 - 3;
@@ -182,4 +272,5 @@ export function render(canvas, state, time, stepAt, reduceMotion = false) {
     outline(x - 3, y - 2, 13, 12, 3, 0); box(x + 3, y + 9, 2, 2, 3);
     box(x + 2, y + 1, 2, 4, 3); box(x + 2, y + 6, 2, 1, 3);
   }
+  if (state.battle) battleScreen(state.battle, time, reduceMotion);
 }

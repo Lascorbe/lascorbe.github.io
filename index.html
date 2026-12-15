@@ -21,27 +21,6 @@
   </header>
 
   <main class="world-layout">
-    <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow"><span class="tiny-star" aria-hidden="true">✳</span> WELCOME TO MY CORNER</p>
-      <h1 id="page-title">Hello, world.<br> Come on <em>in.</em></h1>
-      <p class="intro-copy">I’m Luis. I build apps and bring people together. This is a small world with a few of my favourite things in it.</p>
-      <p class="invitation">A room to explore.<br>A few stories to find.<br>No final boss. Promise.</p>
-      <button id="explore-button" class="primary-button">Let’s look around <span aria-hidden="true">→</span></button>
-
-      <section class="field-guide" aria-labelledby="guide-title">
-        <div class="guide-heading"><h2 id="guide-title">YOUR FIELD NOTES</h2><span id="progress-count">0 / 5</span></div>
-        <p class="guide-copy">A little curiosity goes a long way.</p>
-        <ol id="discoveries" class="discovery-list">
-          <li><button data-entry="about" disabled><span class="note-number">01</span><span>About me</span><span class="note-state">?</span></button></li>
-          <li><button data-entry="apps" disabled><span class="note-number">02</span><span>Apps & projects</span><span class="note-state">?</span></button></li>
-          <li><button data-entry="community" disabled><span class="note-number">03</span><span>NSSpain & talks</span><span class="note-state">?</span></button></li>
-          <li><button data-entry="contact" disabled><span class="note-number">04</span><span>Social & contact</span><span class="note-state">?</span></button></li>
-          <li><button data-entry="cv" disabled><span class="note-number">05</span><span>Experience / CV</span><span class="note-state">?</span></button></li>
-        </ol>
-        <p id="collection-note" class="collection-note">Find a story to keep it here.</p>
-      </section>
-    </section>
-
     <section class="game-section" aria-label="Playable personal world">
       <div class="console">
         <div class="console-top"><span class="edition">POCKET WORLD <span class="edition-dot">●</span> VOL. 01</span><button id="sound-button" class="sound-button" aria-pressed="false"><span aria-hidden="true">♪</span> SOUND OFF</button></div>
@@ -59,12 +38,9 @@
           <div class="action-buttons"><div class="action-control"><button id="back-button" aria-label="B: show a hint">B</button><span>BACK</span></div><div class="action-control"><button id="action-button" aria-label="A: inspect or interact">A</button><span>EXPLORE</span></div></div>
         </div>
       </div>
-      <p id="game-instructions" class="keyboard-hint"><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>W A S D</kbd> to wander</span><span><kbd>Enter</kbd> / <kbd>Z</kbd> to explore · <kbd>B</kbd> / <kbd>Esc</kbd> to close</span></p>
-      <div class="world-caption"><span class="caption-line"></span><p>A bedroom. A home. A whole little world.<br><span>Start anywhere. Stay as long as you like.</span></p><span class="caption-line"></span></div>
+      <p id="game-instructions" class="keyboard-hint">↑ ↓ ← → / WASD move · Enter / Space / Z interact · B / Esc back</p>
     </section>
   </main>
-
-  <footer class="site-footer"><p>Handcrafted pixels. Real human behind them.</p><span class="footer-coordinates">BARCELONA, ES <span aria-hidden="true">↗</span> SOMEWHERE ON EARTH</span><a href="./about.html">Prefer a regular website? Right this way <span aria-hidden="true">→</span></a></footer>
 
   <dialog id="story-dialog" aria-labelledby="story-title">
     <div class="dialog-top"><span id="story-eyebrow" class="eyebrow">FIELD NOTE</span><button id="close-story" class="close-button" aria-label="Close story">✕</button></div>

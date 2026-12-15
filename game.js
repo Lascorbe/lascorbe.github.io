@@ -1,15 +1,18 @@
 import { entries, extras } from './content.js';
 import { createState, move, nearby, maps } from './world.js';
 import { render } from './render.js';
-import { PocketAudio } from './audio.js';
+import { PocketAudio, records } from './audio.js';
+import { startBattle, advanceBattle, chooseMove, moves } from './battle.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), dialog = $('story-dialog');
 const state = createState(), audio = new PocketAudio();
+state.boot = { phase: 'waiting', started: 0 };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'lascorbe-field-notes-v1';
 let found = new Set(), lastStep = 0, stepAt = -1000, toastTimer;
-let heldDirection = null, pointerButton = null, lastFrame = 0, returnFocus = canvas;
+let heldDirection = null, pointerButton = null, lastFrame = 0, returnFocus = canvas, audioBusy = false;
+try { state.losses = Math.max(0, Math.floor(Number(localStorage.getItem('lascorbe-cactus-losses')) || 0)); } catch { /* Optional save. */ }
 const heldKeys = new Map();
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey));
@@ -18,18 +21,6 @@ try {
 
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify([...found])); } catch { /* Optional convenience only. */ }
-}
-
-function updateNotes() {
-  $('progress-count').textContent = `${found.size} / 5`;
-  document.querySelectorAll('[data-entry]').forEach(button => {
-    const unlocked = found.has(button.dataset.entry);
-    button.disabled = !unlocked;
-    button.closest('li').classList.toggle('discovered', unlocked);
-    button.querySelector('.note-state').textContent = unlocked ? '✓' : '?';
-    button.title = unlocked ? 'Read this story again' : 'Find this story in the world';
-  });
-  $('collection-note').textContent = found.size === 5 ? 'All five stories found. Thanks for stopping by.' : found.size ? 'Your discoveries stay on this device.' : 'Find a story to keep it here.';
 }
 
 function stopMoving() {
@@ -43,12 +34,28 @@ function showStory(story, key) {
   stopMoving();
   returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : canvas;
   const firstFind = key && Object.hasOwn(entries, key) && !found.has(key);
-  if (key && Object.hasOwn(entries, key)) { found.add(key); save(); updateNotes(); }
-  $('story-eyebrow').textContent = story.number ? `FIELD NOTE ${story.number} / 05${firstFind ? ' — DISCOVERED' : ''}` : 'A SMALL DISCOVERY';
+  if (key && Object.hasOwn(entries, key)) { found.add(key); save(); }
+  $('story-eyebrow').textContent = story.number ? 'UPSTAIRS · WORK & LIFE' : 'A LITTLE OFFLINE LIFE';
   $('story-title').textContent = story.title;
   $('story-subtitle').textContent = story.subtitle || '';
   $('story-subtitle').hidden = !story.subtitle;
   $('story-body').replaceChildren(...story.paragraphs.map(text => { const p = document.createElement('p'); p.textContent = text; return p; }));
+  if (key === 'vinyl') {
+    const controls = document.createElement('div'); controls.className = 'vinyl-controls'; controls.setAttribute('aria-label', 'Choose a record');
+    records.forEach((record, index) => {
+      const button = document.createElement('button'); button.textContent = `Play ${index + 1} · ${record.title}`;
+      button.setAttribute('aria-pressed', String(audio.record === index));
+      button.addEventListener('click', async () => {
+        audio.select(index);
+        if (!audio.enabled) await toggleSound();
+        controls.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+        status.textContent = audio.enabled ? `Now playing: ${record.title} · ${record.artist}` : `Selected: ${record.title}. Sound is unavailable.`;
+      }); controls.append(button);
+    });
+    const status = document.createElement('p'); status.setAttribute('role', 'status');
+    status.textContent = audio.enabled ? `Now playing: ${records[audio.record].title}` : 'Select a record to enable sound and play.';
+    $('story-body').append(controls, status);
+  }
   $('story-links').replaceChildren(...(story.links || []).map(link => {
     const a = document.createElement('a'); a.href = link.url; a.textContent = `${link.label} ↗`; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
   }));
@@ -73,13 +80,32 @@ function updateLocation() {
 }
 
 function updatePrompt() {
+  if (state.boot) {
+    $('interaction-prompt').textContent = state.boot.phase === 'waiting' ? 'A / Enter to power on. Sound is optional.' : 'A little world is waking up…';
+    return;
+  }
+  if (state.battle) {
+    const b = state.battle;
+    const text = b.phase === 'select' ? `↑ ↓ ← → choose · A confirm: ${moves[b.selected].name}` : `${b.text} · A to continue`;
+    $('interaction-prompt').textContent = text;
+    canvas.setAttribute('aria-label', `Cactus battle. Luis HP ${b.hp} of 100. Cactus HP 100 of 100. ${text}`); return;
+  }
   const target = nearby(state);
-  const text = target ? target.name : state.map === 'bedroom' ? 'Look around. The stairs are in the bottom-right.' : state.map === 'downstairs' ? 'Make yourself at home. The front door is below.' : 'Take a wander. The town board is to the left.';
+  const text = state.map === 'town' && state.dog.reactionUntil > performance.now() ? state.dog.reaction : target ? target.name : state.map === 'bedroom' ? 'Stairs ↘ · Workbench ↖' : state.map === 'downstairs' ? 'Vinyl ↗ · Outside ↓' : 'Corcho wants pets. The cactus wants trouble.';
   if ($('interaction-prompt').textContent !== text) $('interaction-prompt').textContent = text;
 }
 
 function step(direction) {
   if (dialog.open) return;
+  if (state.boot) return;
+  if (state.battle) {
+    if (state.battle.phase === 'select') {
+      const b = state.battle;
+      b.selected = (b.selected + (direction === 'up' || direction === 'down' ? 2 : direction === 'left' ? 3 : 1)) % 4;
+      audio.effect('tap'); updatePrompt();
+    }
+    lastStep = performance.now(); return;
+  }
   const result = move(state, direction);
   const now = performance.now();
   stepAt = result.moved ? now : stepAt;
@@ -97,8 +123,33 @@ function step(direction) {
 
 function interact() {
   if (dialog.open) return;
+  if (state.boot) {
+    if (state.boot.phase === 'waiting') {
+      state.boot = { phase: 'dropping', started: performance.now() };
+      setTimeout(() => audio.effect('boot'), reducedMotion.matches ? 0 : 1000);
+      stopMoving(); updatePrompt();
+    }
+    return;
+  }
+  if (state.battle) {
+    stopMoving();
+    if (state.battle.phase === 'blackout') {
+      state.losses++; try { localStorage.setItem('lascorbe-cactus-losses', String(state.losses)); } catch { /* Optional save. */ }
+      state.battle = null; state.map = 'bedroom'; state.x = 15; state.y = 5; state.inBed = true; state.facing = 'down';
+      audio.setBattle(false); updateLocation();
+      $('announcements').textContent = `Luis blacked out and woke up in bed. Cactus ${state.losses}, Luis zero.`;
+    } else { const wasSelecting = state.battle.phase === 'select'; advanceBattle(state.battle); if (wasSelecting) audio.effect('hit'); }
+    updatePrompt(); return;
+  }
   const target = nearby(state);
-  if (target) showStory(entries[target.entry] || extras[target.entry], target.entry);
+  if (target?.entry === 'cactus') {
+    stopMoving(); state.battle = startBattle(performance.now()); audio.setBattle(true); updatePrompt();
+  } else if (target?.entry === 'dog') {
+    state.dog.following = true;
+    const reactions = ['Corcho: tail wag at maximum speed. ♥', 'Corcho has adopted Luis. You may proceed.', 'Corcho: 10/10 pets. Would follow again.'];
+    state.dog.reaction = reactions[Math.floor(Math.random() * reactions.length)]; state.dog.reactionUntil = performance.now() + 2400;
+    audio.effect('pet'); $('announcements').textContent = `${state.dog.reaction} Corcho will now follow one tile behind.`; updatePrompt();
+  } else if (target) showStory(entries[target.entry] || extras[target.entry], target.entry);
   else { audio.effect('tap'); $('interaction-prompt').textContent = 'A bit closer! Walk beside a desk, shelf, or keepsake.'; }
 }
 
@@ -120,7 +171,7 @@ document.addEventListener('keydown', event => {
     // Native buttons keep their own Enter/Space activation, avoiding double events.
     if (document.activeElement !== canvas) return;
     event.preventDefault(); if (!event.repeat) interact();
-  } else if (key === 'b' || key === 'Escape') { event.preventDefault(); $('interaction-prompt').textContent = 'Try the computer, backpack, board, bookshelf, or radio.'; }
+  } else if (key === 'b' || key === 'Escape') { event.preventDefault(); back(); }
 });
 document.addEventListener('keyup', event => {
   heldKeys.delete(event.code);
@@ -142,14 +193,16 @@ document.querySelectorAll('[data-direction]').forEach(button => {
   button.addEventListener('click', event => { if (event.detail === 0) step(button.dataset.direction); });
 });
 $('action-button').addEventListener('click', interact);
-$('back-button').addEventListener('click', () => {
+function back() {
   if (dialog.open) closeStory();
-  else { stopMoving(); $('interaction-prompt').textContent = 'A hint: the workbench is at the top-left of your room.'; canvas.focus({ preventScroll: true }); }
-});
+  else if (state.battle?.phase === 'select') { chooseMove(state.battle, 3); audio.effect('hit'); updatePrompt(); }
+  else { stopMoving(); updatePrompt(); canvas.focus({ preventScroll: true }); }
+}
+$('back-button').addEventListener('click', back);
 canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }));
-$('explore-button').addEventListener('click', () => { canvas.focus({ preventScroll: true }); canvas.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' }); });
-
-$('sound-button').addEventListener('click', async () => {
+async function toggleSound() {
+  if (audioBusy) return;
+  audioBusy = true;
   try {
     const enabled = await audio.toggle();
     $('sound-button').setAttribute('aria-pressed', String(enabled));
@@ -157,7 +210,9 @@ $('sound-button').addEventListener('click', async () => {
     const note = document.createElement('span'); note.textContent = '♪'; note.setAttribute('aria-hidden', 'true');
     $('sound-button').append(note, enabled ? ' SOUND ON' : ' SOUND OFF');
   } catch { $('announcements').textContent = 'Audio is unavailable in this browser. The world is still fully playable.'; }
-});
+  finally { audioBusy = false; }
+}
+$('sound-button').addEventListener('click', toggleSound);
 
 $('help-button').addEventListener('click', () => showStory({
   title: 'A little guide to getting lost', subtitle: 'There’s no wrong way to explore.',
@@ -165,18 +220,23 @@ $('help-button').addEventListener('click', () => showStory({
     'Click the world, then use the arrow keys or W / A / S / D to move. On your phone, hold the D-pad. Press Enter, Space, Z, or the round A button to inspect something nearby. Press B or Escape to close a story.',
     'Walk beside the computer, backpack on the bed, conference board, bookshelf, and radio to find five stories. An exclamation mark shows when something is ready to explore.',
     'The stairs in the bottom-right lead downstairs. The front door leads to town. You can return whenever you like.',
-    'Sound starts off. Tap SOUND OFF to hear an original little tune. Your found stories are saved on this device. Prefer reading? Use “Just the words” in the header.'
+    'Sound starts off. Enable it before powering on for the two-tone boot chime. Downstairs, choose one of three original records at the vinyl player. Outside, pet Corcho and challenge the cactus. The cactus always wins. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
   ]
 }));
-document.querySelectorAll('[data-entry]').forEach(button => button.addEventListener('click', () => showStory(entries[button.dataset.entry], button.dataset.entry)));
 
 function frame(now) {
   if (!document.hidden && !dialog.open) {
+    if (state.boot?.phase === 'dropping' && now - state.boot.started >= (reducedMotion.matches ? 450 : 1800)) {
+      state.boot = null; audio.booting = false; audio.schedule(); updateLocation(); updatePrompt();
+    }
+    if (state.battle?.phase === 'wipe' && now - state.battle.started >= (reducedMotion.matches ? 150 : 650)) {
+      state.battle.phase = 'intro'; updatePrompt();
+    }
     if (heldDirection && now - lastStep >= 145) step(heldDirection);
-    if (now - lastFrame >= 80) { render(canvas, state, now, stepAt, reducedMotion.matches); lastFrame = now; }
+    if (now - lastFrame >= 80) { render(canvas, state, now, stepAt, reducedMotion.matches); if (!state.boot && !state.battle) updatePrompt(); lastFrame = now; }
   }
   requestAnimationFrame(frame);
 }
-updateNotes(); updateLocation(); updatePrompt();
+updateLocation(); updatePrompt();
 render(canvas, state, 0, stepAt, reducedMotion.matches);
 requestAnimationFrame(frame);
