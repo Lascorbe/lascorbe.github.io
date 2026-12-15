@@ -1,5 +1,5 @@
 import { entries, extras } from './content.js';
-import { createState, move, nearby, maps } from './world.js';
+import { createState, move, nearby, maps, petCat, updateCat } from './world.js';
 import { render } from './render.js';
 import { PocketAudio, records } from './audio.js';
 import { startBattle, advanceBattle, moves } from './battle.js';
@@ -91,7 +91,8 @@ function updatePrompt() {
     canvas.setAttribute('aria-label', `Cactus battle. Luis HP ${b.hp} of 100. Cactus HP 100 of 100. ${text}`); return;
   }
   const target = nearby(state);
-  const text = state.map === 'town' && state.dog.reactionUntil > performance.now() ? state.dog.reaction : target ? target.name : state.map === 'bedroom' ? 'Stairs ↘ · Workbench ↖' : state.map === 'downstairs' ? 'Vinyl ↗ · Outside ↓' : 'Corcho wants pets. The cactus wants trouble.';
+  const now = performance.now();
+  const text = state.cat.reactionUntil > now ? state.cat.reaction : state.map === 'town' && state.dog.reactionUntil > now ? state.dog.reaction : target ? target.name : state.map === 'bedroom' ? 'Stairs ↘ · Workbench ↖' : state.map === 'downstairs' ? 'Vinyl ↗ · Outside ↓' : 'Ticon wants pets. The cactus wants trouble.';
   if ($('interaction-prompt').textContent !== text) $('interaction-prompt').textContent = text;
 }
 
@@ -122,7 +123,7 @@ function step(direction) {
 }
 
 function interact() {
-  if (dialog.open) return;
+  if (dialog.open || state.cat.action?.kind === 'backflip') return;
   if (state.boot) {
     if (state.boot.phase === 'waiting') {
       state.boot = { phase: 'dropping', started: performance.now() };
@@ -148,11 +149,15 @@ function interact() {
   const target = nearby(state);
   if (target?.entry === 'cactus') {
     stopMoving(); state.battle = startBattle(performance.now()); audio.setBattle(true); updatePrompt();
+  } else if (target?.entry === 'cat') {
+    stopMoving();
+    const reaction = petCat(state, performance.now());
+    audio.effect('pet'); $('announcements').textContent = reaction; updatePrompt();
   } else if (target?.entry === 'dog') {
     state.dog.following = true;
-    const reactions = ['Corcho: tail wag at maximum speed. ♥', 'Corcho has adopted Luis. You may proceed.', 'Corcho: 10/10 pets. Would follow again.'];
+    const reactions = ['Ticon: tail wag at maximum speed. ♥', 'Ticon has adopted Luis. You may proceed.', 'Ticon: 10/10 pets. Would follow again.'];
     state.dog.reaction = reactions[Math.floor(Math.random() * reactions.length)]; state.dog.reactionUntil = performance.now() + 2400;
-    audio.effect('pet'); $('announcements').textContent = `${state.dog.reaction} Corcho will now follow one tile behind.`; updatePrompt();
+    audio.effect('pet'); $('announcements').textContent = `${state.dog.reaction} Ticon will now follow one tile behind.`; updatePrompt();
   } else if (target) showStory(entries[target.entry] || extras[target.entry], target.entry);
   else { audio.effect('tap'); $('interaction-prompt').textContent = 'A bit closer! Walk beside a desk, shelf, or keepsake.'; }
 }
@@ -246,12 +251,13 @@ $('help-button').addEventListener('click', () => showStory({
     'Click the world, then use the arrow keys or W / A / S / D to move. On your phone, hold the D-pad. Press Enter, Space, Z, or the round A button to inspect something nearby. Press B or Escape to close a story.',
     'Walk beside the computer, backpack on the bed, conference board, bookshelf, and radio to find five stories. An exclamation mark shows when something is ready to explore.',
     'The stairs in the bottom-right lead downstairs. The front door leads to town. You can return whenever you like.',
-    'Sound starts off. Enable it before powering on for the two-tone boot chime. Downstairs, choose one of three original records at the vinyl player. Outside, pet Corcho and challenge the cactus. The cactus always wins. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
+    'Sound starts off. Enable it before powering on for the two-tone boot chime. Downstairs, choose one of three original records at the vinyl player. Outside, pet Ticon and challenge the cactus. The cactus always wins. Pet Zizou the cat and follow him downstairs, then upstairs. A third pet earns a backflip kick and a return to the garden. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
   ]
 }));
 
 function frame(now) {
   if (!document.hidden && !dialog.open) {
+    if (updateCat(state, now, reducedMotion.matches)) { audio.effect('hit'); $('announcements').textContent = 'Zizou landed a backflip kick! Luis is fine. His dignity is not.'; }
     if (state.boot?.phase === 'dropping' && now - state.boot.started >= (reducedMotion.matches ? 450 : 1800)) {
       state.boot = null; audio.booting = false; audio.schedule(); updateLocation(); updatePrompt();
     }

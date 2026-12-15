@@ -14,7 +14,7 @@ export const entries = {
     number: '02', title: 'Made with curiosity', label: 'Apps & projects', object: 'The workbench',
     subtitle: 'Small ideas, real things.',
     paragraphs: [
-      'MacroLog — my indie food-tracking project, released three months before cal.ai. I was too stupid to think it would work if there was AI already. Turns out, timing wasn’t the problem; believing in it was.',
+      'MacroLog — Built 3 months before Cal AI, then talked myself out of pushing it because AI already existed.',
       'CocoaConferences — an open-source list of conferences for Apple-platform developers. Because good things happen when we meet.',
       'SwiftUI + MVP + Coordinators — experiments and articles about app architecture, shared out in the open.'
     ],
@@ -68,9 +68,8 @@ export const extras = {
   music: { title: 'Always something playing', subtitle: 'Ben Böhmer · Fred again.. · Christian Löffler', paragraphs: ['Melodic, warm, a little wistful. These three are regular company: Ben Böhmer, Fred again.., and Christian Löffler.', 'The vinyl player by the stairs has three original chiptune miniatures inspired by their moods. Walk over and pick a record. No samples or covers — just little homemade bleeps.'] },
   vinyl: { title: 'One more record', subtitle: 'Three original chiptune miniatures. Pick a mood.', paragraphs: ['01 · Afterglow — warm, floating arpeggios; a nod to Ben Böhmer.', '02 · Again, tomorrow — bright, restless, syncopated; a nod to Fred again..', '03 · Moss & morning — sparse woodland pulses; a nod to Christian Löffler.', 'Pick a record below. Enable SOUND on the console to listen. The record keeps playing when you close this window.'] },
   twitter: { title: 'I was only checking one thing', subtitle: 'Narrator: he was not.', paragraphs: ['I spend shameful amounts of time on Twitter. The sofa has accepted this. My screen-time report has not.', 'If you see me there, please tell me to go climbing. Or send a good post. Either works.'], links: [{ label: 'Enable the bad habit · @lascorbe', url: 'https://x.com/lascorbe' }] },
-  garden: { title: 'A perfectly normal garden', paragraphs: ['Corcho is a good dog. Walk beside him and press A for pets. He’ll follow you around outside.', 'The cactus has never lost a fight. Luis has never learned from this.', 'Stay a while: a little day passes into night, and the fireflies come out.'] },
+  garden: { title: 'A perfectly normal garden', paragraphs: ['Ticon is a good dog. Walk beside him and press A for pets. He’ll follow you around outside.', 'Zizou the cat has a strict three-pet policy: downstairs, upstairs, then a backflip kick and back to the garden. You have been warned.', 'The cactus has never lost a fight. Luis has never learned from this.', 'Stay a while: a little day passes into night, and the fireflies come out.'] },
   kitchen: { title: 'A necessary side quest', paragraphs: ['Coffee first. Then we can talk about software.', 'There’s more to explore outside. The front door is at the bottom of this room.'] },
   plant: { title: 'A very well-behaved plant', paragraphs: ['No bugs. No dependencies. Just a little sunlight.', 'Some things don’t need an app.'] },
-  cat: { title: 'The local code reviewer', paragraphs: ['“Mrrp.”', 'A thoughtful review. No changes requested.'] },
   pond: { title: 'Nothing urgent, for once', paragraphs: ['The water is still. The inbox can wait.', 'Thanks for taking a little walk around my world.'] }
 };
