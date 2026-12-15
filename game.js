@@ -7,7 +7,7 @@ import { startBattle, advanceBattle, moves } from './battle.js';
 const $ = id => document.getElementById(id);
 const canvas = $('world'), dialog = $('story-dialog');
 const state = createState(), audio = new PocketAudio();
-state.boot = { phase: 'waiting', started: 0 };
+state.boot = { phase: 'dropping', started: performance.now() };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'lascorbe-field-notes-v1';
 let found = new Set(), lastStep = 0, stepAt = -1000, toastTimer, controlsHintTimer;
@@ -81,7 +81,7 @@ function updateLocation() {
 
 function updatePrompt() {
   if (state.boot) {
-    $('interaction-prompt').textContent = state.boot.phase === 'waiting' ? 'A / Enter to power on. Sound is optional.' : 'A little world is waking up…';
+    $('interaction-prompt').textContent = 'A little world is waking up…';
     return;
   }
   if (state.battle) {
@@ -124,14 +124,7 @@ function step(direction) {
 
 function interact() {
   if (dialog.open || state.cat.action?.kind === 'backflip') return;
-  if (state.boot) {
-    if (state.boot.phase === 'waiting') {
-      state.boot = { phase: 'dropping', started: performance.now() };
-      setTimeout(() => audio.effect('boot'), reducedMotion.matches ? 0 : 1000);
-      stopMoving(); updatePrompt();
-    }
-    return;
-  }
+  if (state.boot) return;
   if (state.battle) {
     stopMoving();
     if (state.battle.phase === 'blackout') {
@@ -250,8 +243,8 @@ $('help-button').addEventListener('click', () => showStory({
   paragraphs: [
     'Click the world, then use the arrow keys or W / A / S / D to move. On your phone, hold the D-pad. Press Enter, Space, Z, or the round A button to inspect something nearby. Press B or Escape to close a story.',
     'Walk beside the computer, backpack on the bed, conference board, bookshelf, and radio to find five stories. An exclamation mark shows when something is ready to explore.',
-    'The stairs in the bottom-right lead downstairs. The front door leads to town. You can return whenever you like.',
-    'Sound starts off. Enable it before powering on for the two-tone boot chime. Downstairs, choose one of three original records at the vinyl player. Outside, pet Ticon and challenge the cactus. The cactus always wins. Pet Zizou the cat and follow him downstairs, then upstairs. A third pet earns a backflip kick and a return to the garden. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
+    'The stairs in the bottom-right lead downstairs. The front door leads to Logroño. You can return whenever you like.',
+    'The world starts automatically. Sound starts off; use the sound button whenever you want music. Downstairs, choose one of three original records at the vinyl player. Outside, pet Ticon and challenge the cactus. The cactus always wins. Pet Zizou the cat and follow him downstairs, then upstairs. A third pet earns a backflip kick and a return to the garden. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
   ]
 }));
 
@@ -270,5 +263,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 updateLocation(); updatePrompt();
-render(canvas, state, 0, stepAt, reducedMotion.matches);
+render(canvas, state, performance.now(), stepAt, reducedMotion.matches);
+setTimeout(() => audio.effect('boot'), reducedMotion.matches ? 0 : 1000);
 requestAnimationFrame(frame);
