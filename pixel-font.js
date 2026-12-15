@@ -1,4 +1,5 @@
-// Original 5×7 bitmap alphabet. Integer rectangles only: no font rasterization.
+// Original bitmap alphabet, drawn on a 7×10 grid with two-pixel strokes.
+// Thin single-pixel strokes disappear when a phone shrinks the 320px canvas.
 const glyphs = {
   A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30], C:[14,17,16,16,16,17,14],
   D:[30,17,17,17,17,17,30], E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
@@ -9,7 +10,7 @@ const glyphs = {
   S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14],
   V:[17,17,17,17,17,10,4], W:[17,17,17,21,21,21,10], X:[17,17,10,4,10,17,17],
   Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31],
-  0:[14,17,19,21,25,17,14], 1:[4,12,4,4,4,4,14], 2:[14,17,1,2,4,8,31],
+  0:[14,17,17,17,17,17,14], 1:[4,12,4,4,4,4,14], 2:[14,17,1,2,4,8,31],
   3:[30,1,1,14,1,1,30], 4:[2,6,10,18,31,2,2], 5:[31,16,16,30,1,1,30],
   6:[14,16,16,30,17,17,14], 7:[31,1,2,4,8,8,8], 8:[14,17,17,14,17,17,14],
   9:[14,17,17,15,1,1,14], ' ':[0,0,0,0,0,0,0], '.':[0,0,0,0,0,12,12],
@@ -21,14 +22,22 @@ const glyphs = {
   '&':[12,18,20,8,21,18,13], '%':[25,25,2,4,8,19,19]
 };
 
+const columns = [0, 1, 3, 4, 5];
+const rows = [0, 1, 3, 4, 6, 7, 8];
+const fontScale = size => Math.max(1, Math.floor(size / 10));
+
+export function pixelTextWidth(value, size = 10) {
+  return Math.max(0, [...String(value)].length * 8 - 1) * fontScale(size);
+}
+
 export function drawPixelText(ctx, value, x, y, size, color) {
-  const scale = Math.max(1, Math.floor(size / 7));
+  const scale = fontScale(size);
   const normalized = String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').toUpperCase();
   ctx.fillStyle = color;
   [...normalized].forEach((letter, index) => {
     (glyphs[letter] || glyphs['?']).forEach((row, j) => {
       for (let i = 0; i < 5; i++) if (row & (1 << (4 - i))) {
-        ctx.fillRect(Math.round(x) + (index * 6 + i) * scale, Math.round(y) + j * scale, scale, scale);
+            ctx.fillRect(Math.round(x) + (index * 8 + columns[i]) * scale, Math.round(y) + rows[j] * scale, 2 * scale, 2 * scale);
       }
     });
   });
