@@ -101,7 +101,7 @@ function step(direction) {
   if (state.battle) {
     if (state.battle.phase === 'select') {
       const b = state.battle;
-      b.selected = (b.selected + (direction === 'up' || direction === 'down' ? 2 : direction === 'left' ? 3 : 1)) % 4;
+      b.selected ^= direction === 'up' || direction === 'down' ? 2 : 1;
       audio.effect('tap'); updatePrompt();
     }
     lastStep = performance.now(); return;
