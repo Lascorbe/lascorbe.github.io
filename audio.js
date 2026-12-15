@@ -11,15 +11,38 @@ export class PocketAudio {
     if (this.enabled) { this.stop(); return false; }
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return false;
-    this.context ||= new AudioContext();
-    await this.context.resume();
-    if (this.context.state !== 'running') return false;
+    if (!this.context || this.context.state === 'closed') this.context = new AudioContext();
+    try { await this.unlock(); }
+    catch (error) { this.setSession('auto'); throw error; }
+    if (this.context.state !== 'running') { this.setSession('auto'); return false; }
     this.enabled = true;
+    if (this.booting) this.note(79, 0.12, 0.035, 'triangle');
     this.schedule();
     return true;
   }
+  setSession(type) {
+    // Safari's default Web Audio session is ambient, which obeys Silent Mode.
+    // Request music playback only after the user explicitly enables sound.
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* Optional API. */ }
+  }
+  unlock() {
+    this.setSession('playback');
+    const resumed = this.context.resume();
+    // Start a silent buffer inside the tap/key handler, before any await.
+    // Older iOS versions need this gesture-bound source to unlock Web Audio.
+    const source = this.context.createBufferSource();
+    source.buffer = this.context.createBuffer(1, 1, this.context.sampleRate);
+    source.connect(this.context.destination);
+    source.onended = () => source.disconnect();
+    source.start(0);
+    return resumed;
+  }
+  async resume() {
+    if (!this.enabled || !this.context || this.context.state === 'running' || this.context.state === 'closed') return;
+    try { await this.unlock(); } catch { /* Retry on the next deliberate gesture. */ }
+  }
   note(midi, duration, volume = 0.025, type = 'square') {
-    if (!this.enabled || !this.context || midi === null) return;
+    if (!this.enabled || this.context?.state !== 'running' || midi === null) return;
     const oscillator = this.context.createOscillator(), gain = this.context.createGain();
     const now = this.context.currentTime;
     oscillator.type = type;
@@ -53,5 +76,9 @@ export class PocketAudio {
     else if (kind === 'hit') this.note(45, 0.2, 0.045, 'sawtooth');
     else this.note(88, 0.04, 0.009, 'triangle');
   }
-  stop() { this.enabled = false; clearInterval(this.timer); this.timer = null; this.context?.suspend(); }
+  stop() {
+    this.enabled = false; clearInterval(this.timer); this.timer = null;
+    this.context?.suspend().catch(() => {});
+    this.setSession('auto');
+  }
 }
