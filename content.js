@@ -14,7 +14,7 @@ export const entries = {
     number: '02', title: 'Made with curiosity', label: 'Apps & projects', object: 'The workbench',
     subtitle: 'Small ideas, real things.',
     paragraphs: [
-      'MacroLog — Built 3 months before Cal AI, then talked myself out of pushing it because AI already existed.',
+      'MacroLog — AI Calorie counter app. Shipped in Jan 2024, 3 months before Cal AI, then talked myself out of pushing it because AI already existed.',
       'CocoaConferences — an open-source list of conferences for Apple-platform developers. Because good things happen when we meet.',
       'SwiftUI + MVP + Coordinators — experiments and articles about app architecture, shared out in the open.'
     ],
