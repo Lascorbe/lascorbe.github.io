@@ -21,13 +21,13 @@ export const maps = {
     name: 'A place to recharge', short: '02 / DOWNSTAIRS', inside: true,
     objects: [
       item('kitchen', 2, 3, 5, 2, 'kitchen', 'The coffee corner'),
-      item('picture', 10, 2, 2, 1, 'about', 'A picture from the road'),
-      item('tv', 12, 4, 3, 2, 'apps', 'A few things I’ve made'),
-      item('table', 4, 8, 4, 3, 'community', 'Meet me at NSSpain'),
-      item('sofa', 12, 8, 4, 2, 'npc', 'A note from Luis'),
-      item('books', 2, 12, 2, 2, 'cv', 'The career shelf'),
+      item('picture', 10, 2, 2, 1, 'climbing', 'Chalk bag · Climbing'),
+      item('vinyl', 12, 4, 3, 2, 'vinyl', 'Vinyl player · Change the record'),
+      item('table', 4, 8, 4, 3, 'lifestyle', 'Small habits · 30kg later'),
+      item('sofa', 12, 8, 4, 2, 'twitter', 'The doomscrolling sofa'),
+      item('climbing', 2, 12, 2, 2, 'climbing', 'Climbing shoes · One more try'),
       item('plant', 17, 11, 1, 1, 'plant', 'A leafy friend'),
-      item('npc', 9, 6, 1, 1, 'npc', 'Say hello')
+      item('picture', 9, 6, 1, 1, 'music', 'Music for the way home')
     ],
     exits: [
       { x: 17, y: 4, to: 'bedroom', spawn: [17, 12], facing: 'up', name: 'Go upstairs' },
@@ -39,8 +39,8 @@ export const maps = {
     name: 'A little hometown', short: '03 / FRESH AIR', inside: false,
     objects: [
       item('house', 6, 2, 7, 6, null, 'Home'),
-      item('sign', 3, 10, 2, 1, 'community', 'Town board · NSSpain & talks'),
-      item('sign', 14, 9, 2, 1, 'contact', 'Postbox · Social & contact'),
+      item('sign', 3, 10, 2, 1, 'garden', 'Garden rules · Read before hugging'),
+      item('cactus', 15, 9, 2, 2, 'cactus', 'Wild cactus · Definitely not huggable'),
       item('pond', 13, 12, 5, 3, 'pond', 'Take a quiet moment'),
       item('cat', 5, 13, 1, 1, 'cat', 'The neighbourhood cat'),
       item('flowers', 2, 4, 2, 3, 'plant', 'Something is growing')
@@ -50,7 +50,8 @@ export const maps = {
 };
 
 export function createState() {
-  return { map: 'bedroom', x: 9, y: 10, facing: 'up', steps: 0 };
+  return { map: 'bedroom', x: 9, y: 10, facing: 'up', steps: 0,
+    dog: { x: 7, y: 10, following: false, reaction: '', reactionUntil: 0 }, losses: 0 };
 }
 
 export function canWalk(mapId, x, y) {
@@ -64,13 +65,19 @@ export function move(state, direction) {
   if (!vector) return { moved: false, transition: false };
   state.facing = direction;
   const x = state.x + vector[0], y = state.y + vector[1];
-  if (!canWalk(state.map, x, y)) return { moved: false, transition: false };
+  if (state.map === 'town' && !state.dog.following && x === state.dog.x && y === state.dog.y) return { moved: false, transition: false };
+  const leavingBed = state.inBed && state.map === 'bedroom' && x >= 14 && x <= 16 && y >= 3 && y <= 7;
+  if (!canWalk(state.map, x, y) && !leavingBed) return { moved: false, transition: false };
+  const previous = { x: state.x, y: state.y };
   state.x = x; state.y = y; state.steps++;
+  if (!leavingBed) state.inBed = false;
+  if (state.map === 'town' && state.dog.following) Object.assign(state.dog, previous);
   const exit = maps[state.map].exits.find(e => e.x === x && e.y === y);
   if (exit) {
     state.map = exit.to;
     [state.x, state.y] = exit.spawn;
     state.facing = exit.facing;
+    if (state.map === 'town' && state.dog.following) { state.dog.x = state.x; state.dog.y = state.y + 1; }
   }
   return { moved: true, transition: Boolean(exit) };
 }
@@ -78,7 +85,9 @@ export function move(state, direction) {
 export function nearby(state) {
   const map = maps[state.map];
   const [dx, dy] = directions[state.facing];
-  const adjacent = map.objects.filter(o => o.entry && (
+  const dog = { kind: 'dog', x: state.dog.x, y: state.dog.y, w: 1, h: 1, entry: 'dog', name: 'Corcho · Pet the good dog' };
+  const objects = state.map === 'town' ? [...map.objects, dog] : map.objects;
+  const adjacent = objects.filter(o => o.entry && (
     (state.x >= o.x && state.x < o.x + o.w && (state.y === o.y - 1 || state.y === o.y + o.h)) ||
     (state.y >= o.y && state.y < o.y + o.h && (state.x === o.x - 1 || state.x === o.x + o.w))
   ));
