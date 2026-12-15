@@ -134,11 +134,15 @@ function interact() {
   if (state.battle) {
     stopMoving();
     if (state.battle.phase === 'blackout') {
-      state.losses++; try { localStorage.setItem('lascorbe-cactus-losses', String(state.losses)); } catch { /* Optional save. */ }
       state.battle = null; state.map = 'bedroom'; state.x = 15; state.y = 5; state.inBed = true; state.facing = 'down';
       audio.setBattle(false); updateLocation();
       $('announcements').textContent = `Luis blacked out and woke up in bed. Cactus ${state.losses}, Luis zero.`;
-    } else { const wasSelecting = state.battle.phase === 'select'; advanceBattle(state.battle); if (wasSelecting) audio.effect('hit'); }
+    } else {
+      const wasSelecting = state.battle.phase === 'select'; advanceBattle(state.battle); if (wasSelecting) audio.effect('hit');
+      if (state.battle.phase === 'blackout') {
+        state.losses++; try { localStorage.setItem('lascorbe-cactus-losses', String(state.losses)); } catch { /* Optional save. */ }
+      }
+    }
     updatePrompt(); return;
   }
   const target = nearby(state);
