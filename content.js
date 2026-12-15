@@ -54,7 +54,8 @@ export const entries = {
     number: '05', title: 'The story so far', label: 'Experience / CV', object: 'The bookshelf',
     subtitle: 'A few chapters from a life in software.',
     paragraphs: [
-      'Staff iOS Engineer at OpenSea, from November 2025. Previously: Jupiter (2024–2025), Ultimate (2022–2023), Beams (2020–2022), and Wallapop (2014–2019), where I led the iOS team.',
+      'Staff iOS Engineer at OpenSea, November 2025–December 2026. Previously: Jupiter (2024–2025), Ultimate (2022–2023), Beams (2020–2022), and Wallapop (2014–2019), where I led the iOS team.',
+      'I took a one-year sabbatical from September 2019 to September 2020 to enjoy being with my newborn son.',
       'Alongside product engineering: indie app development, open-source projects, speaking, and co-organizing NSSpain since 2013.',
       'For the full, up-to-date CV and earlier roles, visit my LinkedIn profile.'
     ],
