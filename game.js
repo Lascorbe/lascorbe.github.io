@@ -10,7 +10,7 @@ const state = createState(), audio = new PocketAudio();
 state.boot = { phase: 'waiting', started: 0 };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'lascorbe-field-notes-v1';
-let found = new Set(), lastStep = 0, stepAt = -1000, toastTimer;
+let found = new Set(), lastStep = 0, stepAt = -1000, toastTimer, controlsHintTimer;
 let heldDirection = null, pointerButton = null, lastFrame = 0, returnFocus = canvas, audioBusy = false;
 try { state.losses = Math.max(0, Math.floor(Number(localStorage.getItem('lascorbe-cactus-losses')) || 0)); } catch { /* Optional save. */ }
 const heldKeys = new Map();
@@ -195,8 +195,20 @@ document.addEventListener('keydown', () => audio.resume(), { capture: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.resume(); });
 document.addEventListener('focusout', event => { if (!event.relatedTarget || !canvas.closest('.game-section').contains(event.relatedTarget)) stopMoving(); });
 
+const controls = document.querySelector('.console-controls');
+function clearControlsHint() {
+  clearTimeout(controlsHintTimer);
+  controls.classList.remove('show-controls');
+}
+canvas.addEventListener('click', () => {
+  clearControlsHint();
+  controls.classList.add('show-controls');
+  controlsHintTimer = setTimeout(clearControlsHint, 2400);
+  $('announcements').textContent = 'Use the D-pad to move, A to explore, and B to go back.';
+});
+controls.addEventListener('pointerdown', clearControlsHint);
 // A held touch is game input, not a request for the browser's context menu.
-document.querySelector('.console-controls').addEventListener('contextmenu', event => event.preventDefault());
+controls.addEventListener('contextmenu', event => event.preventDefault());
 document.querySelectorAll('[data-direction]').forEach(button => {
   button.addEventListener('pointerdown', event => {
     event.preventDefault(); stopMoving(); canvas.focus({ preventScroll: true });
