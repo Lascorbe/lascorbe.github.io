@@ -182,11 +182,10 @@ const logo = {
 };
 function bootScreen(state, time, reduceMotion) {
   box(0, 0, 320, 256, 0);
-  const progress = state.boot.phase === 'waiting' ? 0 : Math.min(1, (time - state.boot.started) / 1000);
-  const y = state.boot.phase === 'waiting' || reduceMotion ? 101 : -24 + 125 * progress;
+  const progress = Math.min(1, (time - state.boot.started) / 1000);
+  const y = reduceMotion ? 101 : -24 + 125 * progress;
   [...'LASCORBE'].forEach((letter, i) => logo[letter].forEach((row, j) => [...row].forEach((bit, k) => { if (bit === '1') box(65 + i * 24 + k * 3, y + j * 3, 3, 3); })));
   centeredText('POCKET WORLD', 139, 10, 2);
-  if (state.boot.phase === 'waiting') { centeredText('A / ENTER TO POWER ON', 191, 10); centeredText('SOUND IS OPTIONAL', 211, 9, 2); }
 }
 
 function battleScreen(b, time, reduceMotion) {

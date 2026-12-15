@@ -36,7 +36,7 @@ export const maps = {
     ]
   },
   town: {
-    name: 'A little hometown', short: '03 / FRESH AIR', inside: false,
+    name: 'Logroño', short: '03 / FRESH AIR', inside: false,
     objects: [
       item('house', 6, 2, 7, 6, null, 'Home'),
       item('sign', 3, 10, 2, 1, 'garden', 'Garden rules · Read before hugging'),
