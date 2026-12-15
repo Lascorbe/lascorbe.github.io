@@ -1,0 +1,185 @@
+import { maps, nearby, TILE } from './world.js';
+
+// Every shape and sprite is drawn here from scratch. Four inks, no image assets.
+export const inks = ['#e3edb3', '#abc57c', '#607e4d', '#263e32'];
+let ctx;
+const box = (x, y, w, h, c = 3) => { ctx.fillStyle = inks[c]; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+const outline = (x, y, w, h, c = 3, fill = 0) => { box(x, y, w, h, c); box(x + 1, y + 1, w - 2, h - 2, fill); };
+function sprite(rows, x, y, flip = false) {
+  rows.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') box(x + (flip ? row.length - i - 1 : i), y + j, 1, 1, Number(c)); }));
+}
+
+function plant(x, y) {
+  box(x + 4, y + 12, 9, 2, 2); box(x + 5, y + 14, 7, 3, 3); box(x + 6, y + 14, 5, 2, 1);
+  sprite(['...33....', '..3223...', '...323.3.', '.33323323', '32223223.', '.332223..', '...33....', '...3.....'], x + 4, y + 3);
+}
+
+function books(x, y, w, h) {
+  outline(x, y, w, h, 3, 2);
+  for (let shelf = 2; shelf < h - 3; shelf += 12) {
+    box(x + 2, y + shelf, w - 4, 9, 3);
+    for (let i = 3; i < w - 5; i += 5) {
+      box(x + i, y + shelf + 1 + (i % 3), 3, 7 - (i % 3), i % 2);
+      box(x + i, y + shelf + 4, 3, 1, 2);
+    }
+    box(x + 1, y + shelf + 10, w - 2, 1, 0);
+  }
+  box(x + 2, y + h - 1, 3, 3, 3); box(x + w - 5, y + h - 1, 3, 3, 3);
+}
+
+function art(o, t) {
+  const x = o.x * TILE, y = o.y * TILE, w = o.w * TILE, h = o.h * TILE;
+  box(x + 3, y + h, w - 1, 3, 2);
+  switch (o.kind) {
+    case 'bed':
+      outline(x + 1, y, w - 2, h, 3, 1);
+      box(x + 3, y + 2, w - 6, 5, 2); outline(x + 5, y + 9, w - 10, 17, 3, 0);
+      box(x + 8, y + 12, w - 16, 1, 1); box(x + 3, y + 29, w - 6, h - 32, 2);
+      for (let j = 32; j < h - 6; j += 9) { box(x + 5, y + j, w - 10, 1, 1); box(x + 7, y + j + 2, 2, 2, 1); }
+      box(x + 5, y + h - 5, w - 10, 2, 3);
+      // A backpack at the foot of the bed.
+      outline(x + 12, y + 49, 21, 23, 3, 1); outline(x + 18, y + 45, 9, 5, 3, 0);
+      outline(x + 16, y + 60, 13, 9, 3, 2); box(x + 22, y + 59, 2, 4, 0);
+      break;
+    case 'desk':
+      outline(x, y + 15, w, 13, 3, 1); box(x + 3, y + 28, 4, 4); box(x + w - 7, y + 28, 4, 4);
+      outline(x + 8, y, 24, 18, 3, 1); outline(x + 11, y + 3, 18, 11, 3, 2);
+      box(x + 14, y + 6, 7, 1, 0); box(x + 14, y + 9, 11, 1, 1); box(x + 17, y + 18, 6, 2);
+      outline(x + 10, y + 21, 21, 5, 3, 0); box(x + 13, y + 23, 14, 1, 2);
+      outline(x + 36, y + 14, 7, 8, 3, 0); box(x + 43, y + 16, 2, 4);
+      break;
+    case 'board':
+      outline(x, y, w, h, 3, 2); outline(x + 2, y + 2, w - 4, h - 4, 0, 1);
+      [[6, 4, 9, 8], [19, 3, 10, 10], [33, 5, 8, 7]].forEach(([a, b, c, d]) => { box(x + a, y + b, c, d, 0); box(x + a + 2, y + b, 2, 2, 3); box(x + a + 2, y + b + 4, c - 4, 1, 2); });
+      break;
+    case 'books': books(x, y, w, h); break;
+    case 'radio':
+      outline(x, y + 5, w, 11, 3, 1); box(x + 3, y - 2, 1, 7); box(x + 4, y - 3, 9, 1);
+      outline(x + 3, y + 8, 9, 5, 3, 2); outline(x + 16, y + 8, 12, 5, 3, 0);
+      box(x + 20 + Math.floor(t / 500) % 4, y + 9, 1, 3, 2); break;
+    case 'plant': plant(x, y - 2); break;
+    case 'kitchen':
+      outline(x, y + 4, w, h - 4, 3, 1); box(x + 1, y + 16, w - 2, 2, 3);
+      for (let a = 3; a < w - 14; a += 19) { outline(x + a, y + 20, 16, 10, 3, 0); box(x + a + 10, y + 23, 2, 2); }
+      outline(x + 4, y + 7, 23, 8, 3, 2); box(x + 14, y + 1, 2, 8); box(x + 10, y, 5, 2);
+      outline(x + 34, y + 1, 16, 13, 3, 2); box(x + 38, y + 4, 7, 6, 0); box(x + 40, y + 12, 6, 3, 0);
+      outline(x + 62, y + 7, 8, 7, 3, 0); break;
+    case 'table':
+      outline(x + 6, y + 3, w - 12, h - 9, 3, 1); box(x + 10, y + h - 6, 3, 6); box(x + w - 13, y + h - 6, 3, 6);
+      outline(x + 15, y + 11, 13, 10, 3, 0); box(x + 19, y + 14, 5, 4, 1);
+      outline(x + 35, y + 15, 12, 8, 3, 0); box(x + 37, y + 17, 8, 1, 2);
+      [0, w - 6].forEach(a => { outline(x + a, y + 12, 6, 20, 3, 2); }); break;
+    case 'sofa':
+      outline(x + 3, y, w - 6, h - 3, 3, 2); outline(x + 6, y + 3, w - 12, 13, 3, 1);
+      outline(x, y + 13, 8, 17, 3, 1); outline(x + w - 8, y + 13, 8, 17, 3, 1);
+      outline(x + 9, y + 17, 22, 11, 3, 1); outline(x + 33, y + 17, 22, 11, 3, 1); break;
+    case 'tv':
+      outline(x + 2, y + 25, w - 4, 7, 3, 1); outline(x + 5, y, w - 10, 26, 3, 2);
+      outline(x + 8, y + 3, w - 16, 18, 3, 0); box(x + 13, y + 8, 20, 2, 1); box(x + 13, y + 12, 13, 2, 2);
+      box(x + 12, y + 23, 2, 1, 0); box(x + 17, y + 23, 2, 1, 0); break;
+    case 'picture':
+      outline(x, y, w, h, 3, 1); box(x + 3, y + 3, w - 6, h - 6, 0); box(x + 7, y + 8, 9, 5, 2); box(x + 16, y + 6, 9, 7, 1); box(x + 23, y + 4, 3, 3, 3); break;
+    case 'npc': person(x, y, 'down', 0, true); break;
+    case 'house':
+      box(x + 3, y + 32, w - 6, h - 32, 3); box(x + 5, y + 35, w - 10, h - 36, 0);
+      for (let j = 39; j < h; j += 8) box(x + 5, y + j, w - 10, 1, 1);
+      for (let j = 0; j < 36; j += 4) { box(x + 16 - j / 2, y + j, w - 32 + j, 4, 3); box(x + 18 - j / 2, y + j + 1, w - 36 + j, 2, j % 8 ? 1 : 2); }
+      box(x + w - 25, y - 4, 10, 19, 3); box(x + w - 23, y - 2, 6, 15, 2);
+      [16, 78].forEach(a => { outline(x + a, y + 51, 19, 23, 3, 1); box(x + a + 9, y + 52, 1, 20); box(x + a + 1, y + 62, 17, 1); });
+      outline(x + 47, y + 64, 18, 32, 3, 2); box(x + 49, y + 66, 14, 30, 3); box(x + 50, y + 67, 10, 28, 1); box(x + 58, y + 82, 2, 2, 3);
+      break;
+    case 'sign':
+      box(x + 5, y + 7, 3, 13); box(x + w - 8, y + 7, 3, 13);
+      outline(x, y, w, h - 2, 3, 1); box(x + 4, y + 4, w - 8, 2, 3); box(x + 7, y + 8, w - 14, 1, 2); break;
+    case 'pond':
+      box(x + 6, y, w - 12, h, 3); box(x, y + 6, w, h - 12, 3); box(x + 3, y + 7, w - 6, h - 14, 2); box(x + 7, y + 3, w - 14, h - 6, 2);
+      for (let j = 9; j < h - 5; j += 11) for (let i = 9; i < w - 8; i += 19) { box(x + i + Math.floor(t / 800 + j) % 3, y + j, 7, 1, 1); box(x + i + 2, y + j + 1, 3, 1, 1); }
+      break;
+    case 'cat':
+      sprite(['.3....3.', '.33..33.', '.322223.', '.303303.', '.322223.', '..3333..', '..3223.3', '.3222233', '.333333.'], x + 3, y + 5 + (Math.floor(t / 1200) % 2)); break;
+    case 'flowers':
+      for (let a = 1; a < w; a += 13) for (let b = 2; b < h; b += 14) { box(x + a + 2, y + b + 5, 1, 5, 3); box(x + a, y + b + 1, 5, 3, 0); box(x + a + 1, y + b, 3, 5, 0); box(x + a + 2, y + b + 2, 1, 1, 3); } break;
+  }
+}
+
+function person(x, y, facing, frame, npc = false) {
+  const bounce = frame % 2;
+  box(x + 3, y + 14, 11, 3, 2);
+  sprite([
+    '....333333......', '...33333333.....', '..3333333333....', '..3322222233....',
+    '..3222222223....', '..3202220223....', '...22222222.....', '....223322......',
+    '...33333333.....', '..3311111133....', '..2311111132....', '..2211111122....',
+    '...33333333.....', '....33..33......', '....33..33......', '...333..333.....'
+  ], x + (facing === 'left' ? -1 : 0), y - 2 - bounce, facing === 'left');
+  if (facing === 'up') { box(x + 3, y + 2 - bounce, 9, 4, 3); box(x + 5, y + 8 - bounce, 6, 5, npc ? 2 : 0); box(x + 6, y + 9 - bounce, 4, 2, 2); }
+  if (facing === 'left' || facing === 'right') box(x + (facing === 'left' ? 9 : 3), y + 3 - bounce, 3, 3, 3);
+}
+
+function tree(x, y) {
+  box(x + 6, y + 13, 5, 4, 3);
+  sprite(['.....333333.....', '...3322222233...', '..322211112223..', '.32211001112223.', '.32110000111223.', '3221100001112223', '3221110011122223', '.32221111122223.', '..332222222233..', '.32233333333223.', '3222111111112223', '3221100001112223', '.32211111112223.', '..333333333333..'], x, y);
+}
+
+function interior(mapId) {
+  box(0, 0, 320, 256, 3);
+  box(16, 16, 288, 224, 0);
+  for (let y = 48; y < 240; y += 16) for (let x = 16; x < 304; x += 16) {
+    box(x, y, 16, 16, ((x / 16 + y / 16) % 2 === 0) ? 0 : 1);
+    box(x, y + 15, 16, 1, 1); box(x + ((y / 16) % 2 ? 3 : 11), y + 6, 3, 1, 1);
+  }
+  box(16, 16, 288, 32, 1);
+  for (let x = 17; x < 303; x += 8) box(x, 17, 1, 28, 0);
+  box(16, 44, 288, 4, 3); box(16, 42, 288, 2, 2);
+  box(16, 48, 3, 192, 2); box(301, 48, 3, 192, 2); box(16, 238, 288, 2, 2);
+  // Window, curtains, and sunlight.
+  outline(108, 20, 29, 23, 3, 0); box(121, 21, 2, 20, 3); box(109, 30, 26, 2, 3);
+  box(104, 18, 5, 27, 2); box(136, 18, 5, 27, 2); box(105, 19, 2, 23, 1); box(137, 19, 2, 23, 1);
+  const ry = mapId === 'bedroom' ? 99 : 171;
+  outline(110, ry, 100, 65, 3, 1); outline(113, ry + 3, 94, 59, 0, 1);
+  for (let j = 8; j < 58; j += 7) { box(118, ry + j, 5, 2, 2); box(197, ry + j, 5, 2, 2); }
+  if (mapId === 'bedroom') {
+    outline(270, 190, 20, 35, 3, 0);
+    for (let j = 0; j < 4; j++) { box(273 + j * 3, 194 + j * 6, 14 - j * 3, 3, 2); box(273 + j * 3, 197 + j * 6, 14 - j * 3, 1, 3); }
+  } else {
+    outline(270, 57, 20, 25, 3, 0);
+    for (let j = 0; j < 4; j++) box(273, 60 + j * 5, 14, 2, 2);
+    box(143, 237, 34, 19, 3); box(145, 237, 30, 19, 1);
+    box(148, 240, 24, 3, 2); box(148, 247, 24, 3, 2);
+  }
+}
+
+function outdoors(t) {
+  box(0, 0, 320, 256, 1);
+  for (let y = 0; y < 256; y += 8) for (let x = 0; x < 320; x += 8) {
+    if ((x * 7 + y * 13) % 47 < 9) { box(x + 2, y + 3, 1, 2, 2); box(x + 4, y + 2, 1, 2, 2); }
+  }
+  box(136, 120, 48, 136, 0); box(32, 176, 256, 32, 0);
+  for (let y = 131; y < 256; y += 11) box(138 + (y % 7) * 5, y, 2, 1, 1);
+  for (let x = 0; x < 320; x += 16) { tree(x, 0); tree(x, 16); }
+  for (let y = 32; y < 256; y += 16) { tree(0, y); tree(304, y); }
+  for (let x = 16; x < 304; x += 16) { tree(x, 240); }
+  // Low garden fence.
+  for (let x = 30; x < 108; x += 13) { box(x, 127, 5, 18, 3); box(x + 1, 128, 3, 15, 0); }
+  box(30, 132, 78, 3, 3); box(31, 132, 76, 1, 0);
+  for (let x = 222; x < 290; x += 13) { box(x, 61, 5, 28, 3); box(x + 1, 62, 3, 25, 0); }
+  box(222, 70, 68, 3, 3); box(223, 70, 66, 1, 0);
+  plant(250, 99);
+  if (Math.floor(t / 2000) % 2) { box(269, 44, 2, 1, 0); box(274, 41, 2, 1, 0); }
+}
+
+export function render(canvas, state, time, stepAt, reduceMotion = false) {
+  ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const t = reduceMotion ? 0 : time;
+  if (maps[state.map].inside) interior(state.map); else outdoors(t);
+  maps[state.map].objects.forEach(o => art(o, t));
+  const frame = !reduceMotion && time - stepAt < 120 ? state.steps % 2 : 0;
+  person(state.x * TILE, state.y * TILE, state.facing, frame);
+  const target = nearby(state);
+  if (target) {
+    const x = target.x * TILE + target.w * 8 - 3;
+    const y = target.y * TILE - 11 - (reduceMotion ? 0 : Math.floor(time / 450) % 2);
+    outline(x - 3, y - 2, 13, 12, 3, 0); box(x + 3, y + 9, 2, 2, 3);
+    box(x + 2, y + 1, 2, 4, 3); box(x + 2, y + 6, 2, 1, 3);
+  }
+}
