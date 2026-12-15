@@ -13,7 +13,7 @@
 /* The console is the page. Keep the header, leave the rest quiet. */
 .wordmark{white-space:nowrap}.wordmark svg{flex-shrink:0}
 .game-page{display:flex;flex-direction:column;min-height:100svh}.game-page .site-header{width:100%;margin:0 auto}.game-page .world-layout{flex:1;width:100%;min-height:0}
-.words-link{text-decoration:underline;text-underline-offset:4px}.game-help{margin:8px 0 0;text-align:center;font:11px var(--mono)}.game-help .text-button{min-height:44px;padding:10px 8px;text-decoration:underline}
+.words-link{text-decoration:underline;text-underline-offset:4px}.game-help{order:4;margin:8px 0 0;text-align:center;font:11px var(--mono)}.game-help .text-button{min-height:44px;padding:10px 8px;text-decoration:underline}
 .world-footer{width:100%;flex-wrap:wrap;gap:12px 24px;font-size:10px}.world-footer .words-link{font-size:inherit;margin:0}
 .world-layout{display:grid;grid-template-columns:minmax(0,640px);justify-content:center;align-content:center;min-height:calc(100svh - 101px);max-width:none;padding:30px 24px 38px;gap:0}
 .game-section{width:100%}.keyboard-hint{font-size:9px;line-height:1.7;margin-top:22px;text-align:center;display:block}
