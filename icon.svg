@@ -1,1 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#263e32"/><g transform="translate(4 4)" fill="#e3edb3" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M4 2h16v3h3v14h-3v3H4v-3H1V5h3zm1 3v14h14V5z"/><path d="M7 7h2v3H7zm7 0h2v3h-2zM7 15h2v2h5v-2h2v4H7zM12 12h6v1h-6zM12 10h2v4h-2zM16 10h2v4h-2z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 408" shape-rendering="crispEdges">
+  <rect width="408" height="408" fill="#f4f3ea"/>
+  <g fill="#2b3d33">
+    <rect x="168" y="36" width="72" height="24"/>
+    <rect x="144" y="60" width="120" height="24"/>
+    <rect x="168" y="84" width="72" height="24"/>
+    <rect x="120" y="108" width="168" height="24"/>
+    <rect x="96" y="132" width="216" height="24"/>
+    <rect x="72" y="156" width="24" height="168"/>
+    <rect x="312" y="156" width="24" height="168"/>
+    <rect x="144" y="204" width="24" height="48"/>
+    <rect x="240" y="204" width="24" height="48"/>
+    <rect x="180" y="288" width="12" height="12"/>
+    <rect x="216" y="288" width="12" height="12"/>
+    <rect x="192" y="300" width="24" height="12"/>
+    <rect x="96" y="324" width="24" height="24"/>
+    <rect x="288" y="324" width="24" height="24"/>
+    <rect x="120" y="348" width="168" height="24"/>
+  </g>
+  <g fill="#d6d8ce">
+    <rect x="96" y="264" width="36" height="16"/>
+    <rect x="252" y="264" width="8" height="4"/>
+    <rect x="268" y="264" width="20" height="4"/>
+    <rect x="280" y="268" width="8" height="8"/>
+    <rect x="252" y="276" width="8" height="4"/>
+    <rect x="268" y="276" width="20" height="4"/>
+  </g>
+  <g fill="#90988e">
+    <rect x="236" y="256" width="8" height="12"/>
+    <rect x="260" y="256" width="8" height="12"/>
+    <rect x="224" y="268" width="56" height="8"/>
+    <rect x="236" y="276" width="8" height="12"/>
+    <rect x="260" y="276" width="8" height="12"/>
+  </g>
+</svg>
