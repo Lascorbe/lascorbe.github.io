@@ -11,6 +11,7 @@
 @keyframes controls-hint{50%{outline-offset:8px;outline-color:var(--ink)}}
 @media(prefers-reduced-motion:no-preference){.show-controls .dpad,.show-controls .action-control button{animation:controls-hint .7s ease-in-out 3}}
 /* The console is the page. Keep the header, leave the rest quiet. */
+.wordmark{white-space:nowrap}.wordmark svg{flex-shrink:0}
 .world-layout{display:grid;grid-template-columns:minmax(0,640px);justify-content:center;align-content:center;min-height:calc(100svh - 101px);max-width:none;padding:30px 24px 38px;gap:0}
 .game-section{width:100%}.keyboard-hint{font-size:9px;line-height:1.7;margin-top:22px;text-align:center;display:block}
 .vinyl-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.vinyl-controls button{border:1px solid var(--ink);background:transparent;padding:10px 13px;font:11px var(--mono)}.vinyl-controls button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
