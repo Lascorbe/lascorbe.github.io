@@ -1,5 +1,6 @@
 import { maps, nearby, TILE } from './world.js';
 import { moves } from './battle.js';
+import { drawPixelText } from './pixel-font.js';
 
 // Every shape and sprite is drawn here from scratch. Four inks, no image assets.
 export const inks = ['#e3edb3', '#abc57c', '#607e4d', '#263e32'];
@@ -129,7 +130,7 @@ function dog(x, y, t, happy) {
 }
 
 function text(value, x, y, size = 10, color = 3) {
-  ctx.fillStyle = inks[color]; ctx.font = `${size}px monospace`; ctx.textBaseline = 'top'; ctx.fillText(value, x, y);
+  drawPixelText(ctx, value, x, y, size, inks[color]);
 }
 
 function wrapped(value, x, y, max = 45) {
@@ -264,7 +265,7 @@ export function render(canvas, state, time, stepAt, reduceMotion = false) {
   }
   const frame = !reduceMotion && time - stepAt < 120 ? state.steps % 2 : 0;
   person(state.x * TILE, state.y * TILE, state.facing, frame);
-  if (state.losses) { outline(17, 20, 94, 13, 3, 0); text(`CACTUS ${state.losses} - LUIS 0`, 21, 23, 7); }
+  if (state.losses) { outline(17, 20, 120, 13, 3, 0); text(`CACTUS ${state.losses} - LUIS 0`, 21, 23, 7); }
   const target = nearby(state);
   if (target && !(target.entry === 'dog' && state.dog.reactionUntil > time)) {
     const x = target.x * TILE + target.w * 8 - 3;
