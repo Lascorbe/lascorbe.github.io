@@ -241,7 +241,7 @@ $('sound-button').addEventListener('click', toggleSound);
 $('help-button').addEventListener('click', () => showStory({
   title: 'A little guide to getting lost', subtitle: 'There’s no wrong way to explore.',
   paragraphs: [
-    'Click the world, then use the arrow keys or W / A / S / D to move. On your phone, hold the D-pad. Press Enter, Space, Z, or the round A button to inspect something nearby. Press B or Escape to close a story.',
+    'Use the arrow keys or W / A / S / D to move — no click needed when the world loads. On your phone, hold the D-pad. Press Enter, Space, Z, or the round A button to inspect something nearby. Press B or Escape to close a story.',
     'Walk beside the computer, backpack on the bed, conference board, bookshelf, and radio to find five stories. An exclamation mark shows when something is ready to explore.',
     'The stairs in the bottom-right lead downstairs. The front door leads to Logroño. You can return whenever you like.',
     'The world starts automatically. Sound starts off; use the sound button whenever you want music. Downstairs, choose one of three original records at the vinyl player. Outside, pet Ticon and challenge the cactus. The cactus always wins. Pet Zizou the cat and follow him downstairs, then upstairs. A third pet earns a backflip kick and a return to the garden. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
@@ -263,6 +263,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 updateLocation(); updatePrompt();
+// Start ready for keyboard play, without stealing focus from navigation already in use.
+if (document.activeElement === document.body) canvas.focus({ preventScroll: true });
 render(canvas, state, performance.now(), stepAt, reducedMotion.matches);
 setTimeout(() => audio.effect('boot'), reducedMotion.matches ? 0 : 1000);
 requestAnimationFrame(frame);
