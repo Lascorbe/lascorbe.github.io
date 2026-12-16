@@ -1,13 +1,13 @@
 import { entries, extras } from './content.js';
 import { createState, move, nearby, maps, petCat, updateCat } from './world.js';
-import { render } from './render.js';
+import { render } from './render.js?v=click-start-1';
 import { PocketAudio, records } from './audio.js';
 import { startBattle, advanceBattle, moves } from './battle.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), dialog = $('story-dialog');
 const state = createState(), audio = new PocketAudio();
-state.boot = { phase: 'dropping', started: performance.now() };
+state.boot = true;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'lascorbe-field-notes-v1';
 let found = new Set(), lastStep = 0, stepAt = -1000, toastTimer, controlsHintTimer;
@@ -76,12 +76,13 @@ function updateLocation() {
   const map = maps[state.map];
   $('location-name').textContent = map.name.toUpperCase();
   $('area-code').textContent = map.short;
-  canvas.setAttribute('aria-label', `${map.name}. Interactive pixel-art world. Arrow keys or WASD to move. Enter or Z to inspect.`);
+  canvas.setAttribute('role', state.boot ? 'button' : 'img');
+  canvas.setAttribute('aria-label', state.boot ? 'Click to start the game. Press Enter or Space to start with the keyboard.' : `${map.name}. Interactive pixel-art world. Arrow keys or WASD to move. Enter or Z to inspect.`);
 }
 
 function updatePrompt() {
   if (state.boot) {
-    $('interaction-prompt').textContent = 'A little world is waking up…';
+    $('interaction-prompt').textContent = 'Click or tap the screen to start. Sound is optional.';
     return;
   }
   if (state.battle) {
@@ -122,9 +123,19 @@ function step(direction) {
   render(canvas, state, now, stepAt, reducedMotion.matches);
 }
 
+function startGame() {
+  if (!state.boot) return;
+  stopMoving();
+  state.boot = null;
+  canvas.focus({ preventScroll: true });
+  audio.booting = false; audio.effect('boot'); audio.schedule();
+  updateLocation(); updatePrompt();
+  render(canvas, state, performance.now(), stepAt, reducedMotion.matches);
+}
+
 function interact() {
   if (dialog.open || state.cat.action?.kind === 'backflip') return;
-  if (state.boot) return;
+  if (state.boot) { startGame(); return; }
   if (state.battle) {
     stopMoving();
     if (state.battle.phase === 'blackout') {
@@ -199,6 +210,7 @@ function clearControlsHint() {
   controls.classList.remove('show-controls');
 }
 canvas.addEventListener('click', () => {
+  if (state.boot) { startGame(); return; }
   clearControlsHint();
   controls.classList.add('show-controls');
   controlsHintTimer = setTimeout(clearControlsHint, 2400);
@@ -241,19 +253,16 @@ $('sound-button').addEventListener('click', toggleSound);
 $('help-button').addEventListener('click', () => showStory({
   title: 'A little guide to getting lost', subtitle: 'There’s no wrong way to explore.',
   paragraphs: [
-    'Use the arrow keys or W / A / S / D to move — no click needed when the world loads. On your phone, hold the D-pad. Press Enter, Space, Z, or the round A button to inspect something nearby. Press B or Escape to close a story.',
+    'Click or tap the screen to start, or focus it and press Enter or Space. Then use the arrow keys or W / A / S / D to move. On your phone, hold the D-pad. Press Enter, Space, Z, or the round A button to inspect something nearby. Press B or Escape to close a story.',
     'Walk beside the computer, backpack on the bed, conference board, bookshelf, and radio to find five stories. An exclamation mark shows when something is ready to explore.',
     'The stairs in the bottom-right lead downstairs. The front door leads to Logroño. You can return whenever you like.',
-    'The world starts automatically. Sound starts off; use the sound button whenever you want music. Downstairs, choose one of three original records at the vinyl player. Outside, pet Ticon and challenge the cactus. The cactus always wins. Pet Zizou the cat and follow him downstairs, then upstairs. A third pet earns a backflip kick and a return to the garden. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
+    'Sound starts off; use the sound button whenever you want music. Downstairs, choose one of three original records at the vinyl player. Outside, pet Ticon and challenge the cactus. The cactus always wins. Pet Zizou the cat and follow him downstairs, then upstairs. A third pet earns a backflip kick and a return to the garden. The garden has its own two-minute day/night cycle. Prefer reading? Use “Just the words” in the header.'
   ]
 }));
 
 function frame(now) {
   if (!document.hidden && !dialog.open) {
     if (updateCat(state, now, reducedMotion.matches)) { audio.effect('hit'); $('announcements').textContent = 'Zizou landed a backflip kick! Luis is fine. His dignity is not.'; }
-    if (state.boot?.phase === 'dropping' && now - state.boot.started >= (reducedMotion.matches ? 450 : 1800)) {
-      state.boot = null; audio.booting = false; audio.schedule(); updateLocation(); updatePrompt();
-    }
     if (state.battle?.phase === 'wipe' && now - state.battle.started >= (reducedMotion.matches ? 150 : 650)) {
       state.battle.phase = 'intro'; updatePrompt();
     }
@@ -263,8 +272,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 updateLocation(); updatePrompt();
-// Start ready for keyboard play, without stealing focus from navigation already in use.
-if (document.activeElement === document.body) canvas.focus({ preventScroll: true });
 render(canvas, state, performance.now(), stepAt, reducedMotion.matches);
-setTimeout(() => audio.effect('boot'), reducedMotion.matches ? 0 : 1000);
 requestAnimationFrame(frame);

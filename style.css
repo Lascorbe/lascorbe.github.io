@@ -7,6 +7,7 @@
 .console-controls{-webkit-touch-callout:none}
 .direction svg{display:block;width:12px;height:12px;margin:auto;fill:currentColor;pointer-events:none}
 .direction.left svg{transform:rotate(-90deg)}.direction.right svg{transform:rotate(90deg)}.direction.down svg{transform:rotate(180deg)}
+canvas[role=button]{cursor:pointer}
 .show-controls .dpad,.show-controls .action-control button{outline:3px solid var(--accent);outline-offset:5px}
 @keyframes controls-hint{50%{outline-offset:8px;outline-color:var(--ink)}}
 @media(prefers-reduced-motion:no-preference){.show-controls .dpad,.show-controls .action-control button{animation:controls-hint .7s ease-in-out 3}}

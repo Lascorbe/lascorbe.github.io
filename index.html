@@ -15,8 +15,8 @@
   <meta name="twitter:title" content="Luis Ascorbe — A little world">
   <meta name="twitter:description" content="Not quite a portfolio. A little place to explore. Come on in.">
   <title>Luis Ascorbe — A little world</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./game.js"></script>
+  <link rel="stylesheet" href="./style.css?v=click-start-1">
+  <script type="module" src="./game.js?v=click-start-1"></script>
   <link rel="icon" href="/favicon.ico?v=portrait-2" sizes="any">
   <link rel="icon" href="/favicon-32x32.png?v=portrait-2" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-16x16.png?v=portrait-2" type="image/png" sizes="16x16">
@@ -45,9 +45,9 @@
         <div class="console-top"><span class="edition">POCKET WORLD <span class="edition-dot">●</span> VOL. 01</span><button id="sound-button" class="sound-button" aria-pressed="false"><span aria-hidden="true">♪</span> SOUND OFF</button></div>
         <div class="screen-bezel">
           <div class="screen-label"><span id="location-name">LUIS’S BEDROOM</span><span id="area-code">01 / UPSTAIRS</span></div>
-          <div class="screen-wrap"><canvas id="world" width="320" height="256" tabindex="0" role="img" aria-label="An interactive pixel-art room. Use arrow keys or WASD to move, and Enter or Z to inspect nearby objects." aria-describedby="game-instructions interaction-prompt">Your browser cannot display the game. <a href="./about.html">Read about Luis instead.</a></canvas><div id="location-toast" class="location-toast" aria-hidden="true"></div></div>
+          <div class="screen-wrap"><canvas id="world" width="320" height="256" tabindex="0" role="button" aria-label="Click to start the game. Press Enter or Space to start with the keyboard." aria-describedby="game-instructions interaction-prompt">Your browser cannot display the game. <a href="./about.html">Read about Luis instead.</a></canvas><div id="location-toast" class="location-toast" aria-hidden="true"></div></div>
         </div>
-        <div class="interaction-line"><span class="a-key" aria-hidden="true">A</span><p id="interaction-prompt" aria-live="polite">Walk up to something. There’s a story in it.</p></div>
+        <div class="interaction-line"><span class="a-key" aria-hidden="true">A</span><p id="interaction-prompt" aria-live="polite">Click or tap the screen to start. Sound is optional.</p></div>
         <div class="console-controls" aria-label="Game controls">
           <div class="dpad" aria-label="Movement">
             <button class="direction up" data-direction="up" aria-label="Move up"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3 14 12H2Z"/></svg></button>

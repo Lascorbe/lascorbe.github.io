@@ -174,17 +174,9 @@ function wrapped(value, x, y, max = 35) {
   text(line, x, y + row * 15);
 }
 
-const logo = {
-  L:['10000','10000','10000','10000','10000','10000','11111'], A:['01110','10001','10001','11111','10001','10001','10001'],
-  S:['01111','10000','10000','01110','00001','00001','11110'], C:['01111','10000','10000','10000','10000','10000','01111'],
-  O:['01110','10001','10001','10001','10001','10001','01110'], R:['11110','10001','10001','11110','10100','10010','10001'],
-  B:['11110','10001','10001','11110','10001','10001','11110'], E:['11111','10000','10000','11110','10000','10000','11111']
-};
-function bootScreen(state, time, reduceMotion) {
+function bootScreen() {
   box(0, 0, 320, 256, 0);
-  const progress = Math.min(1, (time - state.boot.started) / 1000);
-  const y = reduceMotion ? 101 : -24 + 125 * progress;
-  [...'LASCORBE'].forEach((letter, i) => logo[letter].forEach((row, j) => [...row].forEach((bit, k) => { if (bit === '1') box(65 + i * 24 + k * 3, y + j * 3, 3, 3); })));
+  centeredText('CLICK TO START', 103, 20);
   centeredText('POCKET WORLD', 139, 10, 2);
 }
 
@@ -283,7 +275,7 @@ export function render(canvas, state, time, stepAt, reduceMotion = false) {
   const t = reduceMotion ? 0 : time;
   const night = state.map === 'town' ? (reduceMotion ? (new Date().getHours() >= 20 || new Date().getHours() < 7 ? 1 : 0) : (1 - Math.cos(time * Math.PI * 2 / 120000)) / 2) : 0;
   inks.splice(0, 4, ...dayInks.map((color, i) => '#' + [1,3,5].map(p => Math.round(parseInt(color.slice(p,p+2),16) * (1-night) + parseInt(nightInks[i].slice(p,p+2),16) * night).toString(16).padStart(2,'0')).join('')));
-  if (state.boot) { bootScreen(state, time, reduceMotion); return; }
+  if (state.boot) { bootScreen(); return; }
   if (maps[state.map].inside) interior(state.map); else outdoors(t);
   maps[state.map].objects.forEach(o => art(o, t));
   if (state.cat.map === state.map && state.cat.action?.kind !== 'backflip') cat(state.cat, time, reduceMotion);
