@@ -1,6 +1,6 @@
 import { entries, extras } from './content.js';
 import { createState, move, nearby, maps, petCat, updateCat } from './world.js';
-import { render } from './render.js';
+import { render } from './render.js?v=click-start-1';
 import { PocketAudio, records } from './audio.js';
 import { startBattle, advanceBattle, moves } from './battle.js';
 
